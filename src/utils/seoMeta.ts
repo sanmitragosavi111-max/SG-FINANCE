@@ -9,21 +9,45 @@ export const OG_IMAGE_PATH = '/src/assets/images/og_sg_finance_share_17955917094
 
 const ROUTE_SEO_MAP: Record<string, RouteSeoMeta> = {
   '/': {
-    title: 'SG FINANCE | Secured Lending & Financial Services in Pune, Maharashtra',
+    title: 'SG FINANCE | Secured Lending & Asset-Backed Finance in Pune, Maharashtra',
     description:
-      'Thoughtful secured financial solutions and loans against eligible pledged movable assets in Pune, Maharashtra — guided by transparency, confidentiality, and a professional approach.',
+      'Unlock the value of your assets with SG FINANCE in Pune, Maharashtra. Secured loans backed by eligible gold, silver, property, and vehicle security through a transparent process.',
     canonicalPath: '/',
   },
   '/services': {
-    title: 'Financial Services | SG FINANCE — Secured Lending in Pune',
+    title: 'Loan Options | SG FINANCE — Asset-Backed Finance in Pune',
     description:
-      'Explore SG FINANCE secured lending solutions, loans against eligible pledged movable assets, short-term financial assistance, and confidential consultation in Pune, Maharashtra.',
+      'Explore SG FINANCE secured lending options in Pune, Maharashtra: gold-backed loans, silver-backed loans, loans against property, and vehicle-backed finance.',
     canonicalPath: '/services',
+  },
+  '/services/gold-loan': {
+    title: 'Gold-Backed Loans in Pune | Secured Gold Finance — SG FINANCE',
+    description:
+      'Confidential gold-backed loans in Pune, Maharashtra against eligible pledged gold jewellery and bullion, with transparent evaluation and documented terms.',
+    canonicalPath: '/services/gold-loan',
+  },
+  '/services/silver-loan': {
+    title: 'Silver-Backed Loans in Pune | Secured Silver Finance — SG FINANCE',
+    description:
+      'Structured silver-backed loans in Pune, Maharashtra against eligible pledged silver bars, coins, and articles, with clear verification and written pledge documentation.',
+    canonicalPath: '/services/silver-loan',
+  },
+  '/services/property-loan': {
+    title: 'Loan Against Property in Pune | Secured Property Finance — SG FINANCE',
+    description:
+      'Explore structured property-backed finance and loans against eligible residential or commercial property in Pune, Maharashtra with legal title verification and documented mortgage terms.',
+    canonicalPath: '/services/property-loan',
+  },
+  '/services/vehicle-loan': {
+    title: 'Vehicle-Backed Finance in Pune | Secured Auto Lending — SG FINANCE',
+    description:
+      'Explore vehicle-backed finance in Pune, Maharashtra against eligible owned private or commercial vehicles through verification and documented hypothecation.',
+    canonicalPath: '/services/vehicle-loan',
   },
   '/how-it-works': {
     title: 'How It Works | SG FINANCE — Transparent Enquiry & Evaluation Process',
     description:
-      'Understand SG FINANCE’s structured four-step process in Pune: submit an enquiry, discuss requirements, transparent asset evaluation and documentation, and formal application review.',
+      'Understand SG FINANCE’s structured four-step secured lending process in Pune: Enquiry, Asset Evaluation, Terms & Agreement, and Disbursement.',
     canonicalPath: '/how-it-works',
   },
   '/about': {

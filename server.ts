@@ -16,10 +16,10 @@ import { sendWhatsAppCloudTemplateNotification } from './src/server/whatsappClou
 import { signNotifyToken, verifyNotifyToken } from './src/server/notifyToken.ts';
 import { verifyAuthorizedAdminToken } from './src/server/firebaseAuthVerify.ts';
 import type { EnquiryNotificationPayload } from './src/utils/enquiryNotifications.ts';
-import { sanitizeChatHistory } from './src/server/chatbotKnowledge.ts';
-import { generateSgFinanceChatReply } from './src/server/chatService.ts';
 
-dotenv.config();
+if (fs.existsSync(path.resolve(process.cwd(), '.env'))) {
+  dotenv.config({ quiet: true });
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -135,6 +135,10 @@ function getBaseUrl(req: Request): string {
 const PUBLIC_SITEMAP_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/services', priority: '0.9', changefreq: 'monthly' },
+  { path: '/services/gold-loan', priority: '0.9', changefreq: 'monthly' },
+  { path: '/services/silver-loan', priority: '0.9', changefreq: 'monthly' },
+  { path: '/services/property-loan', priority: '0.9', changefreq: 'monthly' },
+  { path: '/services/vehicle-loan', priority: '0.9', changefreq: 'monthly' },
   { path: '/how-it-works', priority: '0.8', changefreq: 'monthly' },
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/contact', priority: '0.9', changefreq: 'monthly' },
@@ -520,6 +524,10 @@ async function startServer(): Promise<void> {
     }
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const [{ sanitizeChatHistory }, { generateSgFinanceChatReply }] = await Promise.all([
+      import('./src/server/chatbotKnowledge.ts'),
+      import('./src/server/chatService.ts'),
+    ]);
     const messages = sanitizeChatHistory(body.messages);
     if (messages.length === 0 || messages[messages.length - 1].role !== 'user') {
       res.status(400).json({
@@ -590,17 +598,38 @@ async function startServer(): Promise<void> {
     res.type('application/xml').send(xml);
   });
 
+  let activeVite: { close: () => Promise<void> } | null = null;
+
   if (!isProduction) {
-    const { createServer: createViteServer } = await import('vite');
     const disableHmr = process.env.DISABLE_HMR === 'true';
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        ...(disableHmr ? { hmr: false, ws: false } : {}),
-      },
-      appType: 'custom',
+    const vitePromise = import('vite')
+      .then(({ createServer: createViteServer }) =>
+        createViteServer({
+          server: {
+            middlewareMode: true,
+            ...(disableHmr ? { hmr: false, ws: false, watch: null } : {}),
+          },
+          appType: 'custom',
+        })
+      )
+      .then((viteServer) => {
+        activeVite = viteServer;
+        return viteServer;
+      });
+
+    // Ensure startup errors in Vite are logged rather than left unhandled
+    vitePromise.catch((err) => {
+      console.error('Failed to initialize Vite middleware:', err);
     });
-    app.use(vite.middlewares);
+
+    app.use(async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const vite = await vitePromise;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
 
     app.use('*', async (req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET') {
@@ -608,13 +637,19 @@ async function startServer(): Promise<void> {
         return;
       }
       try {
+        const vite = await vitePromise;
         const indexPath = path.resolve(__dirname, 'index.html');
         const template = fs.readFileSync(indexPath, 'utf8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, template);
         const seoHtml = injectRouteSeoHtml(transformed, req.originalUrl, getBaseUrl(req));
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(seoHtml);
       } catch (err) {
-        vite.ssrFixStacktrace(err as Error);
+        try {
+          const vite = await vitePromise;
+          vite.ssrFixStacktrace(err as Error);
+        } catch {
+          // Ignore if Vite failed to boot
+        }
         next(err);
       }
     });
@@ -634,9 +669,37 @@ async function startServer(): Promise<void> {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  let retryAttempts = 0;
+  const maxBindRetries = 5;
+  const httpServer = app.listen(PORT, '0.0.0.0', () => {
     console.log(`SG FINANCE server listening on http://0.0.0.0:${PORT}`);
   });
+
+  httpServer.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE' && retryAttempts < maxBindRetries) {
+      retryAttempts += 1;
+      console.warn(`Port ${PORT} busy, retrying bind (${retryAttempts}/${maxBindRetries})...`);
+      setTimeout(() => {
+        httpServer.close();
+        httpServer.listen(PORT, '0.0.0.0');
+      }, 300);
+      return;
+    }
+    console.error('SG FINANCE server error:', err);
+    process.exit(1);
+  });
+
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}, shutting down SG FINANCE server...`);
+    httpServer.close(() => {
+      const cleanup = activeVite ? activeVite.close().catch(() => undefined) : Promise.resolve();
+      cleanup.finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(0), 2000).unref();
+  };
+
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer().catch((err) => {

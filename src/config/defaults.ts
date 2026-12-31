@@ -2,12 +2,24 @@ import type { SiteSettings } from '../types/site.ts';
 import { formatIndianPhoneDisplay, OFFICIAL_CONTACT } from './contact.ts';
 
 export const ASSETS = {
-  heroEditorial: '/src/assets/images/hero_editorial_consultation_1795699112721.jpg',
+  heroEditorial: '/src/assets/images/hero_gold_editorial_1798726129518.jpg',
+  serviceGold: '/src/assets/images/service_gold_finance_1798726128662.jpg',
+  serviceSilver: '/src/assets/images/service_silver_finance_1798726127016.jpg',
+  serviceProperty: '/src/assets/images/service_property_finance_1798726127978.jpg',
+  serviceVehicle: '/src/assets/images/service_vehicle_finance_1798726128195.jpg',
+  heroConsultationLegacy: '/src/assets/images/hero_editorial_consultation_1795699112721.jpg',
   servicesEvaluation: '/src/assets/images/editorial_asset_evaluation_1795699115034.jpg',
   aboutSanctuary: '/src/assets/images/editorial_pune_sanctuary_1795699119127.jpg',
   processConsultation: '/src/assets/images/editorial_consultation_meeting_1795699116800.jpg',
   ogShareCard: '/src/assets/images/og_sg_finance_share_1795591709430.jpg',
 } as const;
+
+export const LEGACY_DEFAULT_HERO_HEADLINE = 'Financial Clarity. Built on Trust.';
+export const LEGACY_DEFAULT_HERO_SUBTITLE =
+  'Thoughtful secured financial solutions, guided by transparency, confidentiality and a professional approach.';
+export const REDESIGN_HERO_HEADLINE = 'Your Assets. Your Financial Possibilities.';
+export const REDESIGN_HERO_SUBTITLE =
+  'Access secured finance against eligible assets through a transparent and professionally managed lending process.';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 
@@ -26,13 +38,12 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagramUrl: '',
   facebookUrl: '',
   linkedinUrl: '',
-  heroHeadline: 'Financial Clarity. Built on Trust.',
-  heroSubtitle:
-    'Thoughtful secured financial solutions, guided by transparency, confidentiality and a professional approach.',
+  heroHeadline: REDESIGN_HERO_HEADLINE,
+  heroSubtitle: REDESIGN_HERO_SUBTITLE,
   aboutIntro:
-    'SG FINANCE is a Pune-based financial services firm focused on secured lending and loans against eligible pledged movable assets. Every enquiry is handled with clear communication, confidentiality, and responsible financial practices.',
+    'SG FINANCE is a Pune-based secured lending institution offering asset-backed finance against eligible gold, silver, property, and vehicle security. Every enquiry is handled with clear communication, confidentiality, and a documented lending process.',
   complianceBannerNote:
-    'All financial enquiries and facilities are subject to eligibility assessment, asset evaluation where applicable, documentation review, applicable laws in Maharashtra, India, and internal business approvals. Submitting an enquiry does not constitute loan approval.',
+    'All financial enquiries and facilities are subject to eligibility assessment, asset evaluation and legal verification where applicable, documentation review, applicable laws in Maharashtra, India, and internal business approvals. Submitting an enquiry does not constitute loan approval.',
   privacyPolicyCustomNote:
     'Compliance Review Placeholder: Before public launch, insert the verified Legal Entity Name, Grievance Officer contact details, and registered office address in Pune, Maharashtra.',
   termsCustomNote:
@@ -40,7 +51,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   disclaimerCustomNote:
     'Compliance Review Placeholder: Verify that all applicable local registrations and statutory licences required under Maharashtra law are active prior to advertising or extending lending facilities.',
   loanTermsCustomNote:
-    'Compliance Review Placeholder: Actual facility terms, collateral eligibility criteria, valuation methodology, charges, and repayment schedules are communicated exclusively in written sanctioned documentation and are never implied by website content.',
+    'Compliance Review Placeholder: Actual facility terms, collateral eligibility criteria, valuation methodology, security mechanism (pledge, mortgage, or hypothecation), charges, and repayment schedules are communicated exclusively in written sanctioned documentation and are never implied by website content.',
   googleAnalyticsId: env.VITE_GOOGLE_ANALYTICS_ID?.trim() || '',
   googleSiteVerification: env.VITE_GOOGLE_SITE_VERIFICATION?.trim() || '',
 };
@@ -60,12 +71,12 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     id: 'secured-lending',
     title: 'Secured Lending Solutions',
     summary:
-      'Structured secured financial assistance backed by eligible movable assets, designed around clear documentation and transparent communication.',
+      'Structured asset-backed finance supported by eligible gold, silver, property, or vehicle security, designed around clear documentation and transparent communication.',
     details:
-      'We work with individuals and business owners in Pune and surrounding areas of Maharashtra who seek structured secured liquidity without ambiguity. Every discussion begins with understanding your requirement and explaining the applicable process clearly.',
+      'We work with individuals and business owners in Pune and surrounding areas of Maharashtra who seek structured secured liquidity without ambiguity. Every discussion begins with understanding your requirement and explaining the appropriate security mechanism—physical pledge, property mortgage, or vehicle hypothecation—clearly.',
     keyPoints: [
-      'Structured consultation tailored to your stated requirement',
-      'Clear explanation of documentation and procedural steps',
+      'Structured consultation tailored to your asset category and requirement',
+      'Clear explanation of documentation and legal security formalities',
       'Subject to eligibility verification, applicable laws, and internal approvals',
     ],
   },
@@ -74,12 +85,12 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     id: 'pledged-assets',
     title: 'Loan Against Eligible Pledged Assets',
     summary:
-      'Dedicated assistance for secured borrowing against eligible pledged movable assets, supported by transparent physical evaluation where applicable.',
+      'Dedicated financing against eligible gold jewellery, gold bullion, and approved silver assets through transparent physical evaluation and formal pledge documentation.',
     details:
-      'Eligible movable assets are reviewed through an orderly assessment process so customers understand how valuation and documentation are conducted before proceeding further. Terms are finalized solely through formal written documentation.',
+      'Eligible gold and silver assets are assessed carefully in person through an orderly weight and purity inspection process so customers understand how evaluation and custody work before proceeding further. Terms are finalized solely through formal written pledge documentation.',
     keyPoints: [
-      'Confidential asset review conducted in a secure office setting',
-      'Written record of asset details and applicable conditions',
+      'Confidential asset review conducted in a dedicated office setting',
+      'Written inventory record of asset details and applicable conditions',
       'Asset eligibility and facility parameters remain subject to business policy and law',
     ],
   },
@@ -104,7 +115,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     summary:
       'One-to-one financial consultation to help you understand eligibility considerations, documentation requirements, and next steps before applying.',
     details:
-      'Not sure how secured lending works or what documents may be needed? Submit an enquiry or speak with our team to receive straightforward answers before making any formal application decision.',
+      'Unsure whether gold, silver, property, or vehicle security best suits your requirement—or what documents may be needed? Submit an enquiry or speak with our team to receive straightforward answers before making any formal application decision.',
     keyPoints: [
       'Dedicated guidance via phone, WhatsApp, or scheduled office visit',
       'Respectful, private handling of personal and financial information',
@@ -123,35 +134,35 @@ export interface ProcessStep {
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',
-    title: 'Submit Your Enquiry',
+    title: 'Enquiry',
     summary:
-      'Share your basic contact details and financial requirement through our secure online enquiry form or via WhatsApp.',
+      'Share your contact details, asset category, and financing requirement confidentially online, by phone, or via WhatsApp.',
     detail:
-      'Provide your name, Indian mobile number, city, indicative requirement, and preferred method of contact. You will receive an immediate enquiry reference number.',
+      'Provide your basic information, select your eligible asset category (gold, silver, property, vehicle, or other), and receive an immediate enquiry reference code. No sensitive document uploads are requested online.',
   },
   {
     number: '02',
-    title: 'Discuss Your Financial Requirements',
+    title: 'Asset Evaluation',
     summary:
-      'An authorized SG FINANCE representative contacts you via your preferred channel to understand your needs.',
+      'Eligible collateral is reviewed transparently—through in-person inspection for gold/silver or verification and legal scrutiny for property and vehicles.',
     detail:
-      'We clarify your requirement, explain our general secured lending procedure, and outline any documentation that may be requested for further evaluation.',
+      'Our team outlines the evaluation method specific to your asset type: physical weight and purity inspection for pledged precious metals, title verification and site review for property, or RC and condition inspection for vehicles.',
   },
   {
     number: '03',
-    title: 'Asset Evaluation and Documentation, Where Applicable',
+    title: 'Terms & Agreement',
     summary:
-      'Eligible movable assets and supporting KYC documents are reviewed transparently in accordance with business procedures.',
+      'Receive clear written terms covering documentation, security mechanism, repayment obligations, and applicable conditions before deciding to proceed.',
     detail:
-      'Where a secured facility involves pledged movable assets, evaluation and verification are carried out systematically with clear communication at every stage.',
+      'Every sanctioned facility is governed solely by signed written agreements—pledge documentation for gold/silver, registered mortgage or title charge for property, or hypothecation agreement for vehicles.',
   },
   {
     number: '04',
-    title: 'Application Review and Decision',
+    title: 'Disbursement',
     summary:
-      'Your formal request undergoes internal review, and the outcome along with applicable terms is communicated clearly.',
+      'Following final verification, internal approval, and completed agreement formalities, approved funds are disbursed as documented.',
     detail:
-      'Submitting an enquiry or completing an evaluation does not guarantee loan approval. All decisions remain subject to internal credit/business approval and applicable laws.',
+      'Disbursement timelines depend on completion of KYC, asset/legal verification, and formal agreement execution. Submitting an enquiry does not guarantee approval.',
   },
 ];
 
@@ -164,27 +175,39 @@ export interface PhilosophyPillar {
 export const WHY_CHOOSE_PILLARS: PhilosophyPillar[] = [
   {
     index: '01',
-    title: 'Transparent Process',
+    title: 'Asset-Focused Lending',
     description:
-      'Every stage from initial enquiry to documentation review is explained in plain, straightforward language without ambiguity or unstated conditions.',
+      'Every facility is structured around the real, verifiable value of eligible gold, silver, property, or vehicle security rather than generic unsecured assumptions.',
   },
   {
     index: '02',
-    title: 'Personalised Assistance',
+    title: 'Clear and Transparent Terms',
     description:
-      'Direct one-to-one support from our Pune team by telephone, WhatsApp, or scheduled appointment so every question is addressed thoughtfully.',
+      'Eligibility criteria, documentation checklists, security obligations, and repayment expectations are explained plainly in writing before any commitment.',
   },
   {
     index: '03',
-    title: 'Confidential Consultation',
+    title: 'Professional Evaluation',
     description:
-      'Customer enquiry records, financial discussions, and asset evaluations are handled privately with restricted, authorized staff access.',
+      'Assets are assessed methodically using appropriate procedures—in-person weight and purity checks for precious metals, and structured inspection and verification for property and vehicles.',
   },
   {
     index: '04',
-    title: 'Responsible Financial Practices',
+    title: 'Confidential Customer Handling',
     description:
-      'We encourage informed financial decisions grounded in clear written documentation, formal review, and adherence to applicable laws in Maharashtra.',
+      'Personal information, financial requirements, and collateral discussions are kept strictly private with restricted, authorized staff access.',
+  },
+  {
+    index: '05',
+    title: 'Documented Lending Process',
+    description:
+      'Every stage—from initial enquiry reference to pledge receipts, mortgage deeds, or hypothecation agreements—is backed by orderly written records.',
+  },
+  {
+    index: '06',
+    title: 'Direct Customer Assistance',
+    description:
+      'Speak directly with our Pune team by telephone, WhatsApp, or scheduled appointment for straightforward answers at every step of your enquiry.',
   },
 ];
 
@@ -197,44 +220,44 @@ export interface FaqItem {
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'what-is-secured-loan',
-    question: 'What is a secured loan?',
+    question: 'What is a secured loan and what assets can be used?',
     answer:
-      'A secured loan is a financial facility supported by eligible collateral, such as pledged movable assets. Because the facility is backed by an asset, the evaluation process considers both the applicant’s documentation and the assessed value and eligibility of the pledged asset, subject to applicable business policies and laws.',
+      'A secured loan is a financing facility backed by eligible collateral. SG FINANCE focuses on asset-backed finance against eligible gold, silver, property, and vehicle security, as well as other eligible secured facilities where offered. Exact acceptance depends on ownership verification, asset evaluation, internal policy, and applicable laws in Maharashtra.',
+  },
+  {
+    id: 'pledge-vs-mortgage-vs-hypothecation',
+    question: 'How does gold/silver pledging differ from property or vehicle security?',
+    answer:
+      'Gold and silver loans operate through physical asset pledging, where the verified precious metal items are held under a documented pledge agreement until settlement. Property-backed finance uses legal security charges / mortgages backed by title verification and statutory documentation where applicable. Vehicle-backed finance uses hypothecation—a security charge endorsed on the Registration Certificate (RC) while the owner generally continues lawful use under the agreement.',
   },
   {
     id: 'how-enquiry-works',
     question: 'How does the enquiry process work?',
     answer:
-      'You begin by submitting your name, mobile number, city, and indicative financial requirement through our enquiry form or contacting us via WhatsApp or phone. Our team reviews your enquiry, reaches out via your preferred channel to discuss your requirement, and guides you through any subsequent documentation or evaluation steps.',
+      'Select your asset category and submit your contact details and indicative requirement online, or reach us on WhatsApp or phone. Our team assigns a reference code, reaches out during working hours via your preferred method, and explains the evaluation and documentation steps specific to your asset.',
   },
   {
     id: 'documents-required',
     question: 'What documents may be required?',
     answer:
-      'Standard identity verification (KYC), address proof, and relevant ownership or supporting documents for the asset being pledged may be requested depending on the nature of the requirement. Exact documentation needs are communicated clearly during your consultation.',
+      'Standard identity and address verification (KYC) is required for all facilities. Additional supporting records depend on the asset: purchase receipts/declarations where available for gold or silver; title deeds, property tax/index records for property; and RC, insurance, and PUC details for vehicles. Please do not upload sensitive documents through the public website enquiry form.',
   },
   {
     id: 'asset-evaluation',
-    question: 'How is a pledged asset evaluated?',
+    question: 'How is collateral evaluated?',
     answer:
-      'Where applicable, eligible movable assets are examined through a structured physical inspection and verification procedure at our office or designated consultation setting. The evaluation criteria and resulting terms are explained transparently before you decide whether to proceed.',
+      'Gold and silver assets undergo transparent weight and purity assessment in person. Properties undergo physical inspection and legal title scrutiny. Vehicles undergo condition inspection, RC verification, and existing-lien checks. Evaluation criteria and resulting terms are communicated clearly before you decide whether to proceed.',
   },
   {
     id: 'loan-eligibility',
     question: 'How is loan eligibility determined?',
     answer:
-      'Eligibility is assessed on a case-by-case basis considering KYC verification, asset eligibility and evaluation where applicable, internal business policies, and compliance with applicable laws in Maharashtra, India. Submitting an enquiry does not automatically guarantee eligibility or approval.',
-  },
-  {
-    id: 'after-enquiry',
-    question: 'What happens after submitting an enquiry?',
-    answer:
-      'Your enquiry is securely recorded in our system and assigned a unique reference code. An authorized SG FINANCE team member will contact you using your preferred communication method during working hours to discuss your requirement and outline the next steps.',
+      'Eligibility is assessed individually based on KYC verification, lawful ownership and evaluation of the collateral, internal business policies, and compliance with applicable laws in Maharashtra, India. Submitting an enquiry does not guarantee eligibility or loan approval.',
   },
   {
     id: 'how-to-contact',
     question: 'How can I contact SG FINANCE?',
     answer:
-      'You can reach SG FINANCE by submitting the online Enquire Now form, messaging us via the WhatsApp button available on every page, calling our office number (+91 7038391002), or writing to in.sg.infra@gmail.com.',
+      'You can reach SG FINANCE by submitting the online Enquire Now form, messaging us via WhatsApp, calling our Pune desk (+91 7038391002), or writing to in.sg.infra@gmail.com.',
   },
 ];

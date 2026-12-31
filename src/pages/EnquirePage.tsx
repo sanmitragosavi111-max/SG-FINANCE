@@ -6,11 +6,13 @@ import { SeoHead } from '../components/SeoHead';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { REQUIREMENT_TYPES } from '../types/site';
 import { buildWhatsAppUrl } from '../utils/validation';
+import { parseAssetCategoryParam } from '../utils/assetEnquiry';
 
 export function EnquirePage() {
   const { settings } = useSite();
   const [searchParams] = useSearchParams();
 
+  const requestedAsset = parseAssetCategoryParam(searchParams.get('asset'));
   const requestedService = searchParams.get('service') || '';
   const defaultRequirement = (REQUIREMENT_TYPES as readonly string[]).includes(requestedService)
     ? requestedService
@@ -30,7 +32,7 @@ export function EnquirePage() {
     <>
       <SeoHead
         title="Enquire Now | Secured Loan Enquiry in Pune — SG FINANCE"
-        description="Submit a confidential secured loan enquiry with SG FINANCE in Pune, Maharashtra. Our authorized team will contact you via your preferred method."
+        description="Submit a confidential secured loan enquiry with SG FINANCE in Pune, Maharashtra for gold, silver, property, or vehicle-backed finance."
         path="/enquire"
       />
 
@@ -40,15 +42,15 @@ export function EnquirePage() {
           <div className="max-w-3xl space-y-4">
             <div className="flex items-center gap-3">
               <span className="w-7 h-px bg-[#B99752]" aria-hidden="true" />
-              <p className="text-xs font-semibold tracking-[0.08em] text-[#B99752]">
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-[#B99752]">
                 Confidential Enquiry · Pune, Maharashtra
               </p>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl text-[#0B1628] leading-[1.1]">
-              Let&apos;s understand your financial requirement.
+              Let&apos;s explore your financing options.
             </h1>
             <p className="text-base text-[#4B5563] leading-[1.75]">
-              Share your basic details below. An authorized SG FINANCE representative will contact you via your preferred channel during business working hours to explain the next steps clearly.
+              Select your eligible asset category below and share basic details. Do not enter Aadhaar, PAN, bank account numbers, or upload documents through this form.
             </p>
           </div>
         </div>
@@ -61,6 +63,7 @@ export function EnquirePage() {
               <EnquiryForm
                 source={sourceLabel}
                 defaultRequirement={defaultRequirement}
+                defaultAssetCategory={requestedAsset ?? undefined}
               />
             </div>
 

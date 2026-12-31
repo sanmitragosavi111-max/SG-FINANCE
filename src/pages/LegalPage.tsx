@@ -117,8 +117,8 @@ const LEGAL_META: Record<
         body: 'All definitive facility terms—including eligible collateral, valuation methodology, sanctioned amount, applicable charges, repayment schedule, redemption procedure, and default remedies—are governed exclusively by signed written documentation executed between the parties.',
       },
       {
-        title: '2. Eligibility and Asset Evaluation',
-        body: 'Secured lending against pledged movable assets is strictly subject to identity verification (KYC), verification of lawful ownership where applicable, physical asset assessment, internal business policies, and applicable laws in Maharashtra, India.',
+        title: '2. Eligibility, Evaluation, and Security Mechanism',
+        body: 'Secured lending is strictly subject to identity verification (KYC), verification of lawful ownership, evaluation appropriate to the collateral type, internal business policies, and applicable laws in Maharashtra, India. Gold and silver facilities involve physical asset pledging under written agreement; property-backed facilities involve legal title scrutiny and mortgage/security charges; vehicle-backed facilities involve inspection and hypothecation documentation.',
       },
       {
         title: '3. Configurable Business Conditions',

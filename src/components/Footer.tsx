@@ -22,16 +22,48 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="lg:col-span-3 space-y-5">
             <Link to="/" aria-label="SG FINANCE Home" className="inline-block">
               <BrandMark tone="light" size="lg" />
             </Link>
-            <p className="text-sm text-slate-300/90 leading-relaxed max-w-sm">
-              Thoughtful secured financial services and lending against eligible pledged movable assets in Pune, Maharashtra — guided by transparency, discretion, and responsible practices.
+            <p className="text-sm text-slate-300/90 leading-relaxed max-w-xs">
+              Secured lending and asset-backed finance in Pune, Maharashtra against eligible gold, silver, property, and vehicle security.
             </p>
-            <p className="text-xs text-[#D4BC85]/90 tracking-wide">
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-[#D4BC85]/90">
               {settings.cityRegion}
             </p>
+          </div>
+
+          {/* Loan Options Column */}
+          <div className="lg:col-span-2">
+            <h2 className="text-sm font-semibold text-white mb-5">Loan Options</h2>
+            <ul className="space-y-3 text-sm text-slate-300">
+              <li>
+                <Link to="/services/gold-loan" className="hover:text-[#D4BC85] transition-colors">
+                  Gold-backed Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/services/silver-loan" className="hover:text-[#D4BC85] transition-colors">
+                  Silver-backed Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/services/property-loan" className="hover:text-[#D4BC85] transition-colors">
+                  Property-backed Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/services/vehicle-loan" className="hover:text-[#D4BC85] transition-colors">
+                  Vehicle-backed Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/services" className="hover:text-[#D4BC85] transition-colors">
+                  All Loan Options
+                </Link>
+              </li>
+            </ul>
           </div>
 
           {/* Navigation Column */}
@@ -41,11 +73,6 @@ export function Footer() {
               <li>
                 <Link to="/" className="hover:text-[#D4BC85] transition-colors">
                   Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/services" className="hover:text-[#D4BC85] transition-colors">
-                  Our Services
                 </Link>
               </li>
               <li>
@@ -72,7 +99,7 @@ export function Footer() {
           </div>
 
           {/* Legal & Governance Column */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h2 className="text-sm font-semibold text-white mb-5">Legal &amp; Governance</h2>
             <ul className="space-y-3 text-sm text-slate-300">
               <li>
@@ -92,7 +119,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/loan-terms" className="hover:text-[#D4BC85] transition-colors">
-                  Loan Terms and Conditions
+                  Loan Terms
                 </Link>
               </li>
               <li>

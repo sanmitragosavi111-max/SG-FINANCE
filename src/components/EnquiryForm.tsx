@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MessageCircle, AlertCircle, ArrowRight, Phone } from 'lucide-react';
 import {
@@ -6,6 +6,14 @@ import {
   REQUIREMENT_TYPES,
 } from '../types/site';
 import type { EnquiryFormInput } from '../types/site';
+import type { AssetCategoryId } from '../config/lendingProducts';
+import {
+  ASSET_CATEGORY_OPTIONS,
+  EMPTY_ASSET_DETAILS,
+  composeEnquiryMessageWithAsset,
+  mapAssetCategoryToRequirement,
+} from '../utils/assetEnquiry';
+import type { AssetConditionalDetails } from '../utils/assetEnquiry';
 import { submitEnquiry } from '../services/firestoreService';
 import { useSite } from '../context/SiteContext';
 import { OFFICIAL_CONTACT, getTelHref } from '../config/contact';
@@ -16,6 +24,7 @@ interface EnquiryFormProps {
   source: string;
   compact?: boolean;
   defaultRequirement?: string;
+  defaultAssetCategory?: AssetCategoryId;
 }
 
 const INITIAL_FORM: EnquiryFormInput = {
@@ -34,11 +43,14 @@ export function EnquiryForm({
   source,
   compact = false,
   defaultRequirement,
+  defaultAssetCategory = 'gold',
 }: EnquiryFormProps) {
   const { settings } = useSite();
+  const [assetCategory, setAssetCategory] = useState<AssetCategoryId>(defaultAssetCategory);
+  const [assetDetails, setAssetDetails] = useState<AssetConditionalDetails>(EMPTY_ASSET_DETAILS);
   const [form, setForm] = useState<EnquiryFormInput>({
     ...INITIAL_FORM,
-    requirementType: defaultRequirement || REQUIREMENT_TYPES[0],
+    requirementType: defaultRequirement || mapAssetCategoryToRequirement(defaultAssetCategory),
   });
   const [honeypot, setHoneypot] = useState('');
   const [fieldErrors, setFieldErrors] = useState<
@@ -47,6 +59,30 @@ export function EnquiryForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedDetails, setSubmittedDetails] = useState<EnquiryNotificationPayload | null>(null);
+
+  useEffect(() => {
+    setAssetCategory(defaultAssetCategory);
+    setForm((prev) => ({
+      ...prev,
+      requirementType: defaultRequirement || mapAssetCategoryToRequirement(defaultAssetCategory),
+    }));
+  }, [defaultAssetCategory, defaultRequirement]);
+
+  function handleSelectAsset(nextCategory: AssetCategoryId) {
+    setAssetCategory(nextCategory);
+    setForm((prev) => ({
+      ...prev,
+      requirementType: mapAssetCategoryToRequirement(nextCategory),
+    }));
+    if (formError) setFormError(null);
+  }
+
+  function updateAssetDetail<K extends keyof AssetConditionalDetails>(
+    key: K,
+    value: AssetConditionalDetails[K]
+  ): void {
+    setAssetDetails((prev) => ({ ...prev, [key]: value }));
+  }
 
   function updateField<K extends keyof EnquiryFormInput>(
     key: K,
@@ -70,8 +106,14 @@ export function EnquiryForm({
     setFormError(null);
     setFieldErrors({});
 
+    const submissionPayload: EnquiryFormInput = {
+      ...form,
+      requirementType: mapAssetCategoryToRequirement(assetCategory),
+      message: composeEnquiryMessageWithAsset(assetCategory, assetDetails, form.message, 1000),
+    };
+
     try {
-      const outcome = await submitEnquiry(form, source, honeypot);
+      const outcome = await submitEnquiry(submissionPayload, source, honeypot);
       if (!outcome.ok) {
         if (outcome.fieldErrors) {
           setFieldErrors(outcome.fieldErrors);
@@ -86,14 +128,14 @@ export function EnquiryForm({
         outcome.submittedPayload ?? {
           enquiryId: outcome.enquiryId || outcome.referenceCode || 'SGF-RECEIVED',
           referenceCode: outcome.referenceCode || 'SGF-RECEIVED',
-          fullName: form.fullName.trim(),
-          mobileNumber: form.mobileNumber.trim(),
-          email: form.email.trim(),
-          requirementType: form.requirementType,
-          requiredAmount: form.requiredAmount.trim(),
-          city: form.city.trim(),
-          preferredContact: form.preferredContact,
-          message: form.message.trim(),
+          fullName: submissionPayload.fullName.trim(),
+          mobileNumber: submissionPayload.mobileNumber.trim(),
+          email: submissionPayload.email.trim(),
+          requirementType: submissionPayload.requirementType,
+          requiredAmount: submissionPayload.requiredAmount.trim(),
+          city: submissionPayload.city.trim(),
+          preferredContact: submissionPayload.preferredContact,
+          message: submissionPayload.message.trim(),
           source,
           submittedAtIso: new Date().toISOString(),
         }
@@ -123,7 +165,7 @@ export function EnquiryForm({
           />
           <div className="space-y-5 flex-1">
             <div>
-              <p className="text-xs font-semibold text-[#B99752] tracking-wide mb-1.5">
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.1em] text-[#B99752] mb-1.5">
                 Enquiry Recorded
               </p>
               <h3 className="font-display text-2xl sm:text-3xl text-[#0B1628]">
@@ -160,10 +202,13 @@ export function EnquiryForm({
                 type="button"
                 onClick={() => {
                   setSubmittedDetails(null);
+                  setAssetDetails(EMPTY_ASSET_DETAILS);
                   setForm({
                     ...INITIAL_FORM,
-                    requirementType: defaultRequirement || REQUIREMENT_TYPES[0],
+                    requirementType:
+                      defaultRequirement || mapAssetCategoryToRequirement(defaultAssetCategory),
                   });
+                  setAssetCategory(defaultAssetCategory);
                 }}
                 className="px-4 py-3 text-sm font-medium text-[#202A36] border border-[#E5DFD3] hover:border-[#0B1628] transition-colors cursor-pointer whitespace-nowrap"
               >
@@ -178,6 +223,8 @@ export function EnquiryForm({
 
   const inputBase =
     'w-full px-4 py-3 text-sm text-[#202A36] bg-[#FCFBF9] border outline-none transition-colors duration-150 placeholder:text-[#9CA3AF]';
+
+  const activeCategoryMeta = ASSET_CATEGORY_OPTIONS.find((opt) => opt.id === assetCategory);
 
   return (
     <form
@@ -209,6 +256,296 @@ export function EnquiryForm({
         </div>
       )}
 
+      {/* Step 1: Asset Category Selector */}
+      <fieldset className="mb-7 pb-6 border-b border-[#F0ECE4]">
+        <legend className="block font-mono text-[0.72rem] uppercase tracking-[0.1em] text-[#747C86] mb-3">
+          Select Eligible Asset Category <span className="text-red-700">*</span>
+        </legend>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {ASSET_CATEGORY_OPTIONS.map((option) => {
+            const selected = assetCategory === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => handleSelectAsset(option.id)}
+                aria-pressed={selected}
+                className={`px-3 py-3 text-sm font-medium border transition-colors cursor-pointer text-center whitespace-nowrap ${
+                  selected
+                    ? 'bg-[#0B1628] text-white border-[#0B1628]'
+                    : 'bg-[#FCFBF9] text-[#202A36] border-[#DDD6C8] hover:border-[#B99752]'
+                }`}
+              >
+                {option.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+        {activeCategoryMeta && (
+          <p className="mt-2.5 text-xs text-[#747C86]">{activeCategoryMeta.hint}</p>
+        )}
+
+        {/* Conditional Fields Based on Selected Asset Category */}
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {assetCategory === 'gold' && (
+            <>
+              <div>
+                <label
+                  htmlFor={`goldItemType-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Gold Item Type
+                </label>
+                <select
+                  id={`goldItemType-${source}`}
+                  value={assetDetails.goldItemType}
+                  onChange={(e) => updateAssetDetail('goldItemType', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Select item type</option>
+                  <option value="Jewellery / Ornaments">Jewellery / Ornaments</option>
+                  <option value="Gold Coins / Bullion">Gold Coins / Bullion</option>
+                  <option value="Mixed Gold Items">Mixed Gold Items</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`goldApproxWeight-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Approx. Weight (Optional)
+                </label>
+                <input
+                  id={`goldApproxWeight-${source}`}
+                  type="text"
+                  maxLength={30}
+                  placeholder="e.g., 40 grams"
+                  value={assetDetails.goldApproxWeight}
+                  onChange={(e) => updateAssetDetail('goldApproxWeight', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`goldPurity-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Purity, if known
+                </label>
+                <select
+                  id={`goldPurity-${source}`}
+                  value={assetDetails.goldPurity}
+                  onChange={(e) => updateAssetDetail('goldPurity', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Not sure / To be verified</option>
+                  <option value="22K">22K</option>
+                  <option value="24K">24K</option>
+                  <option value="18K">18K</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {assetCategory === 'silver' && (
+            <>
+              <div>
+                <label
+                  htmlFor={`silverItemType-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Silver Item Type
+                </label>
+                <select
+                  id={`silverItemType-${source}`}
+                  value={assetDetails.silverItemType}
+                  onChange={(e) => updateAssetDetail('silverItemType', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Select item type</option>
+                  <option value="Silver Bars / Bullion">Silver Bars / Bullion</option>
+                  <option value="Silver Coins">Silver Coins</option>
+                  <option value="Silver Articles / Utensils">Silver Articles / Utensils</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`silverApproxWeight-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Approx. Weight (Optional)
+                </label>
+                <input
+                  id={`silverApproxWeight-${source}`}
+                  type="text"
+                  maxLength={30}
+                  placeholder="e.g., 2 kg"
+                  value={assetDetails.silverApproxWeight}
+                  onChange={(e) => updateAssetDetail('silverApproxWeight', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`silverPurity-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Purity, if known
+                </label>
+                <input
+                  id={`silverPurity-${source}`}
+                  type="text"
+                  maxLength={24}
+                  placeholder="e.g., 999 / Not sure"
+                  value={assetDetails.silverPurity}
+                  onChange={(e) => updateAssetDetail('silverPurity', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+            </>
+          )}
+
+          {assetCategory === 'property' && (
+            <>
+              <div>
+                <label
+                  htmlFor={`propertyType-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Property Type
+                </label>
+                <select
+                  id={`propertyType-${source}`}
+                  value={assetDetails.propertyType}
+                  onChange={(e) => updateAssetDetail('propertyType', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Select property type</option>
+                  <option value="Residential Flat / House">Residential Flat / House</option>
+                  <option value="Commercial Shop / Office">Commercial Shop / Office</option>
+                  <option value="NA Plot / Land">NA Plot / Land</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`propertyOwnership-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Ownership Status
+                </label>
+                <select
+                  id={`propertyOwnership-${source}`}
+                  value={assetDetails.propertyOwnership}
+                  onChange={(e) => updateAssetDetail('propertyOwnership', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Select status</option>
+                  <option value="Sole Owner">Sole Owner</option>
+                  <option value="Jointly Owned">Jointly Owned</option>
+                  <option value="Existing Loan on Property">Existing Loan on Property</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`propertyLocality-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Locality / Area
+                </label>
+                <input
+                  id={`propertyLocality-${source}`}
+                  type="text"
+                  maxLength={50}
+                  placeholder="e.g., Kothrud, Pune"
+                  value={assetDetails.propertyLocality}
+                  onChange={(e) => updateAssetDetail('propertyLocality', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+            </>
+          )}
+
+          {assetCategory === 'vehicle' && (
+            <>
+              <div>
+                <label
+                  htmlFor={`vehicleType-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Vehicle Type
+                </label>
+                <select
+                  id={`vehicleType-${source}`}
+                  value={assetDetails.vehicleType}
+                  onChange={(e) => updateAssetDetail('vehicleType', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                >
+                  <option value="">Select vehicle type</option>
+                  <option value="Private Car / SUV">Private Car / SUV</option>
+                  <option value="Commercial Vehicle">Commercial Vehicle</option>
+                  <option value="Other Eligible Vehicle">Other Eligible Vehicle</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`vehicleMakeModel-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Make &amp; Model (Optional)
+                </label>
+                <input
+                  id={`vehicleMakeModel-${source}`}
+                  type="text"
+                  maxLength={50}
+                  placeholder="e.g., Hyundai Creta"
+                  value={assetDetails.vehicleMakeModel}
+                  onChange={(e) => updateAssetDetail('vehicleMakeModel', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`vehicleYear-${source}`}
+                  className="block text-xs font-medium text-[#202A36] mb-1.5"
+                >
+                  Year / Reg. City
+                </label>
+                <input
+                  id={`vehicleYear-${source}`}
+                  type="text"
+                  maxLength={40}
+                  placeholder="e.g., 2021, Pune"
+                  value={assetDetails.vehicleYear}
+                  onChange={(e) => updateAssetDetail('vehicleYear', e.target.value)}
+                  className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+                />
+              </div>
+            </>
+          )}
+
+          {assetCategory === 'other' && (
+            <div className="sm:col-span-3">
+              <label
+                htmlFor={`otherAssetDescription-${source}`}
+                className="block text-xs font-medium text-[#202A36] mb-1.5"
+              >
+                Brief Asset Description (Do not include ID or account numbers)
+              </label>
+              <input
+                id={`otherAssetDescription-${source}`}
+                type="text"
+                maxLength={120}
+                placeholder="Briefly describe the eligible asset you wish to discuss"
+                value={assetDetails.otherAssetDescription}
+                onChange={(e) => updateAssetDetail('otherAssetDescription', e.target.value)}
+                className={`${inputBase} border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white`}
+              />
+            </div>
+          )}
+        </div>
+      </fieldset>
+
+      {/* Step 2: Core Customer Contact & Financing Details */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label
@@ -271,34 +608,6 @@ export function EnquiryForm({
 
         <div>
           <label
-            htmlFor={`email-${source}`}
-            className="block text-sm font-medium text-[#202A36] mb-1.5"
-          >
-            Email Address <span className="text-[#747C86] font-normal">(Optional)</span>
-          </label>
-          <input
-            id={`email-${source}`}
-            name="email"
-            type="email"
-            maxLength={120}
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={(e) => updateField('email', e.target.value)}
-            aria-invalid={Boolean(fieldErrors.email)}
-            className={`${inputBase} ${
-              fieldErrors.email
-                ? 'border-red-500'
-                : 'border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white'
-            }`}
-          />
-          {fieldErrors.email && (
-            <p className="mt-1.5 text-xs text-red-700">{fieldErrors.email}</p>
-          )}
-        </div>
-
-        <div>
-          <label
             htmlFor={`city-${source}`}
             className="block text-sm font-medium text-[#202A36] mb-1.5"
           >
@@ -331,7 +640,7 @@ export function EnquiryForm({
             htmlFor={`requiredAmount-${source}`}
             className="block text-sm font-medium text-[#202A36] mb-1.5"
           >
-            Required Loan Amount <span className="text-red-700">*</span>
+            Approximate Financing Requirement <span className="text-red-700">*</span>
           </label>
           <input
             id={`requiredAmount-${source}`}
@@ -356,36 +665,33 @@ export function EnquiryForm({
 
         <div>
           <label
-            htmlFor={`requirementType-${source}`}
+            htmlFor={`email-${source}`}
             className="block text-sm font-medium text-[#202A36] mb-1.5"
           >
-            Type of Financial Requirement <span className="text-red-700">*</span>
+            Email Address <span className="text-[#747C86] font-normal">(Optional)</span>
           </label>
-          <select
-            id={`requirementType-${source}`}
-            name="requirementType"
-            required
-            value={form.requirementType}
-            onChange={(e) => updateField('requirementType', e.target.value)}
-            aria-invalid={Boolean(fieldErrors.requirementType)}
+          <input
+            id={`email-${source}`}
+            name="email"
+            type="email"
+            maxLength={120}
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            aria-invalid={Boolean(fieldErrors.email)}
             className={`${inputBase} ${
-              fieldErrors.requirementType
+              fieldErrors.email
                 ? 'border-red-500'
                 : 'border-[#DDD6C8] focus:border-[#0B1628] focus:bg-white'
             }`}
-          >
-            {REQUIREMENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-          {fieldErrors.requirementType && (
-            <p className="mt-1.5 text-xs text-red-700">{fieldErrors.requirementType}</p>
+          />
+          {fieldErrors.email && (
+            <p className="mt-1.5 text-xs text-red-700">{fieldErrors.email}</p>
           )}
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label
             htmlFor={`preferredContact-${source}`}
             className="block text-sm font-medium text-[#202A36] mb-1.5"
@@ -422,14 +728,14 @@ export function EnquiryForm({
           htmlFor={`message-${source}`}
           className="block text-sm font-medium text-[#202A36] mb-1.5"
         >
-          Additional Message
+          Additional Notes <span className="text-[#747C86] font-normal">(Optional)</span>
         </label>
         <textarea
           id={`message-${source}`}
           name="message"
           rows={compact ? 3 : 4}
-          maxLength={1000}
-          placeholder="Briefly describe your financial requirement or preferred call time (optional)"
+          maxLength={700}
+          placeholder="Preferred call time or brief notes (do not share Aadhaar, PAN, or bank details)"
           value={form.message}
           onChange={(e) => updateField('message', e.target.value)}
           aria-invalid={Boolean(fieldErrors.message)}
@@ -480,7 +786,7 @@ export function EnquiryForm({
           {!submitting && <ArrowRight className="w-4 h-4 text-[#D4BC85]" aria-hidden="true" />}
         </button>
         <p className="text-xs text-[#747C86]">
-          Confidential handling · Subject to evaluation &amp; applicable laws
+          No sensitive ID uploads required · Confidential handling
         </p>
       </div>
     </form>

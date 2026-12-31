@@ -16,7 +16,14 @@ test('SG Finance Assistant system instruction grounds responses strictly in appr
   assert.ok(prompt.includes('+91 7038391002'));
   assert.ok(prompt.includes('in.sg.infra@gmail.com'));
   assert.ok(prompt.includes('Pune, Maharashtra, India'));
-  assert.ok(prompt.includes('NOT a bank, Non-Banking Financial Company (NBFC)'));
+  assert.ok(prompt.includes('NOT a bank, mutual fund company, stockbroker, investment advisory firm, insurance company, NBFC'));
+  assert.ok(prompt.includes('Gold-backed Finance'));
+  assert.ok(prompt.includes('Silver-backed Finance'));
+  assert.ok(prompt.includes('Property-backed Finance'));
+  assert.ok(prompt.includes('Vehicle-backed Finance'));
+  assert.ok(prompt.includes('physical asset pledging'));
+  assert.ok(prompt.includes('mortgage'));
+  assert.ok(prompt.includes('hypothecation'));
   assert.ok(prompt.includes('NEVER invent, guess, or quote financial products'));
   assert.ok(prompt.includes('English, Hindi'));
   assert.ok(prompt.includes('Marathi'));

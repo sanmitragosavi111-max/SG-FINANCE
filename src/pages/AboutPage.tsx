@@ -31,7 +31,7 @@ const COMMITMENTS = [
   {
     index: '05',
     title: 'Discretion and Confidentiality',
-    body: 'Personal details, enquiry records, and discussions concerning pledged movable assets are handled strictly on a confidential basis with controlled staff access.',
+    body: 'Personal details, enquiry records, and discussions concerning eligible collateral and security records are handled strictly on a confidential basis with controlled staff access.',
   },
   {
     index: '06',
@@ -85,10 +85,13 @@ export function AboutPage() {
                   A dedicated secured lending desk in Pune, Maharashtra.
                 </h2>
                 <p className="text-base text-[#202A36] leading-[1.8]">
-                  {settings.aboutIntro}
+                  {settings.aboutIntro &&
+                  !settings.aboutIntro.includes('eligible pledged movable assets')
+                    ? settings.aboutIntro
+                    : 'SG FINANCE is a Pune-based secured lending institution offering asset-backed finance against eligible gold, silver, property, and vehicle security. Every enquiry is handled with clear communication, confidentiality, and a documented lending process.'}
                 </p>
                 <p className="text-[0.9375rem] text-[#4B5563] leading-[1.8]">
-                  Rather than treating enquiries as impersonal transactions, SG FINANCE emphasizes direct, respectful human assistance. Customers know who they are speaking with, what documentation is needed, how eligible pledged movable assets are evaluated, and how their personal information is safeguarded.
+                  Rather than treating enquiries as impersonal transactions, SG FINANCE emphasizes direct, respectful human assistance. Customers know who they are speaking with, what documentation is needed, how eligible gold, silver, property, or vehicle security is evaluated, and how their personal information is safeguarded.
                 </p>
               </div>
 

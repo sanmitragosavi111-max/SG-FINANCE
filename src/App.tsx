@@ -5,6 +5,7 @@ import { SiteProvider } from './context/SiteContext';
 import { PublicLayout } from './components/PublicLayout';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
+import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { HowItWorksPage } from './pages/HowItWorksPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
@@ -49,6 +50,10 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/gold-loan" element={<ServiceDetailPage slug="gold-loan" />} />
+              <Route path="/services/silver-loan" element={<ServiceDetailPage slug="silver-loan" />} />
+              <Route path="/services/property-loan" element={<ServiceDetailPage slug="property-loan" />} />
+              <Route path="/services/vehicle-loan" element={<ServiceDetailPage slug="vehicle-loan" />} />
               <Route path="/how-it-works" element={<HowItWorksPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />

@@ -21,7 +21,7 @@ test('injectRouteSeoHtml outputs absolute HTTPS og:image, twitter:image, og:url,
   const baseUrl = 'https://sgfinance.example.com';
   const rendered = injectRouteSeoHtml(indexHtml, '/services', baseUrl);
 
-  assert.match(rendered, /<title>Financial Services \| SG FINANCE/);
+  assert.match(rendered, /<title>Loan Options \| SG FINANCE/);
   assert.match(
     rendered,
     new RegExp(`<link rel="canonical" href="${baseUrl}/services" />`)
@@ -40,6 +40,21 @@ test('injectRouteSeoHtml outputs absolute HTTPS og:image, twitter:image, og:url,
   );
   assert.doesNotMatch(rendered, /__SITE_BASE_URL__/);
   assert.doesNotMatch(rendered, /__SITE_OG_IMAGE_URL__/);
+});
+
+test('resolveRouteSeo covers all four dedicated asset-backed service routes', () => {
+  const routes = [
+    '/services/gold-loan',
+    '/services/silver-loan',
+    '/services/property-loan',
+    '/services/vehicle-loan',
+  ];
+  for (const route of routes) {
+    const meta = resolveRouteSeo(route);
+    assert.equal(meta.canonicalPath, route);
+    assert.match(meta.title, /SG FINANCE/);
+    assert.equal(meta.noIndex, undefined);
+  }
 });
 
 test('injectRouteSeoHtml sets robots noindex on /admin', () => {
